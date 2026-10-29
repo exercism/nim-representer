@@ -10,7 +10,7 @@ on:
 jobs:
   job1:
     name: Nim Tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -24,21 +24,21 @@ jobs:
 
       - uses: jiro4989/setup-nim-action@cb1fc1270b117457dd0d9f610ec981fad3369cec
         with:
-          nim-version: '1.6.6'
+          nim-version: '2.4.0'
 
       - name: Compile and run tests with `nimble test`
         run: "nimble test -y"
 
   job2:
     name: Smoke test
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - uses: jiro4989/setup-nim-action@cb1fc1270b117457dd0d9f610ec981fad3369cec
         with:
-          nim-version: '1.6.6'
+          nim-version: '2.4.0'
 
       - name: Cache nimble
         id: cache-nimble
