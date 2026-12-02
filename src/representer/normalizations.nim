@@ -24,28 +24,58 @@ proc normalizeEqExpr(eqExpr: NimNode, map: var IdentMap): NimNode =
   eqExpr.expectKind nnkExprEqExpr
   nnkExprEqExpr.newTree(eqExpr[0].normalizeValue(map), eqExpr[1].normalizeValue(map))
 
-proc constructFmtStr(ast: NimNode, map: var IdentMap): string =
-  with result:
-    add "{"
-    add ast[2].normalizeValue(map).repr
-    add if ($ast[3]).len != 0: ":" & $ast[3] else: ""
-    add "}"
+proc normalizeFmtField(field: string, map: var IdentMap): string =
+  ## Normalizes the expression in a `{expr:spec}` field of a `fmt` string.
+  ## The spec starts at the first `:` that is not inside brackets or a string.
+  var
+    depth = 0
+    inStr = false
+    split = field.len
+  for i, c in field:
+    if c == '"': inStr = not inStr
+    elif inStr: discard
+    elif c in {'(', '[', '{'}: inc depth
+    elif c in {')', ']', '}'}: dec depth
+    elif c == ':' and depth == 0:
+      split = i
+      break
+  let expr = field[0 ..< split].strip
+  let spec = if split < field.len: field[split + 1 .. ^1] else: ""
+  result = "{" & parseExpr(expr).normalizeValue(map).repr
+  if spec.len != 0: result.add ":" & spec
+  result.add "}"
 
+proc normalizeFmtPattern(pattern: string, map: var IdentMap): string =
+  ## Rebuilds a `fmt` pattern with the identifiers of every `{expr}` field normalized.
+  ## Newer versions of Nim expand `fmt` inside the macro, so the pattern is split here.
+  var i = 0
+  while i < pattern.len:
+    let c = pattern[i]
+    if c == '{' and i + 1 < pattern.len and pattern[i + 1] == '{':
+      result.add "{{"
+      i += 2
+    elif c == '{':
+      var
+        depth = 1
+        j = i + 1
+      while j < pattern.len:
+        if pattern[j] == '{': inc depth
+        elif pattern[j] == '}':
+          dec depth
+          if depth == 0: break
+        inc j
+      result.add normalizeFmtField(pattern[i + 1 ..< j], map)
+      i = j + 1
+    else:
+      result.add c
+      inc i
 
 proc normalizeCall(call: NimNode, map: var IdentMap): NimNode =
   result =
     if call.kind != nnkInfix and (call[0] == "fmt".ident or call[0] == "&".ident):
-      let fmtAst = getAst(&(call[1]))
-      let strToFmt = fmtAst[1..^2].mapIt(
-        if $it[0][0] == "add":
-          $it[2]
-        else:
-          constructFmtStr it, map
-      ).join
-
       nnkCallStrLit.newTree(
         "fmt".ident,
-        newLit strToFmt
+        newLit normalizeFmtPattern(call[1].strVal, map)
       )
 
     else:
