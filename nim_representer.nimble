@@ -11,5 +11,4 @@ binDir        = "bin"
 # Dependencies
 
 requires "nim >= 2.4.0"
-requires "nimscripter == 1.1.6"
 requires "docopt == 0.7.1"
