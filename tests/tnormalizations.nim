@@ -1,12 +1,8 @@
 import std/[json, strutils, unittest]
-import nimscripter
-import representer/types
-
-let
-  intr = loadScript(NimScriptPath "src/representer/loader.nims")
+import representer/[script, types]
 
 proc getRepresentation(t: string): tuple[tree: string, map: JsonNode] =
-  let (tree, map) = intr.invoke(getTestableRepresentation, t, false, returnType = SerializedRepresentation)
+  let (tree, map) = getTestableRepresentation(t, false)
   result = (tree, map.parseJson)
 
 suite "End to end":

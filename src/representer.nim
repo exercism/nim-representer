@@ -1,6 +1,5 @@
 import std/[json, os, strformat, strutils]
-import nimscripter
-import representer/[mapping, types]
+import representer/[mapping, script, types]
 import docopt
 
 const doc = """
@@ -25,11 +24,8 @@ func kebabToSnakeCase(s: string): string = s.replace('-', '_')
 
 proc main() =
   let args = docopt(doc)
-  let intr = loadScript(NimScriptPath("src/representer/loader.nims"))
-  let (tree, map) = intr.invoke(
-    getTestableRepresentation,
-    getFileContents($args["--input-dir"] / kebabToSnakeCase($args["--slug"]) & ".nim"), true,
-    returnType = SerializedRepresentation
+  let (tree, map) = getTestableRepresentation(
+    getFileContents($args["--input-dir"] / kebabToSnakeCase($args["--slug"]) & ".nim"), true
   )
   if args["--output-dir"]:
     let outDir = $args["--output-dir"]

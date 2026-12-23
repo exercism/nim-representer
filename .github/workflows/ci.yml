@@ -24,7 +24,7 @@ jobs:
 
       - uses: jiro4989/setup-nim-action@cb1fc1270b117457dd0d9f610ec981fad3369cec
         with:
-          nim-version: '2.2.6'
+          nim-version: '2.4.0'
 
       - name: Compile and run tests with `nimble test`
         run: "nimble test -y"
@@ -38,7 +38,7 @@ jobs:
 
       - uses: jiro4989/setup-nim-action@cb1fc1270b117457dd0d9f610ec981fad3369cec
         with:
-          nim-version: '2.2.6'
+          nim-version: '2.4.0'
 
       - name: Cache nimble
         id: cache-nimble
